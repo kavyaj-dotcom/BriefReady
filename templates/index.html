@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BriefReady</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>BriefReady</h1>
+    <p>Turn project requests into clear, actionable briefs.</p>
+
+    <form method="POST">
+    <label for="project_request">Paste your project request:</label>
+    <br>
+
+    <textarea
+        id="project_request"
+        name="project_request"
+        rows="8"
+        placeholder="Example: Build a modern website quickly"
+    >{{ project_request }}</textarea>
+
+    <br>
+    <button type="submit">Analyze request</button>
+</form>
+
+{% if results %}
+    <h2>Confirmed</h2>
+    <ul>
+        {% for item in results.confirmed %}
+            <li>{{ item.text }} — Quote: “{{ item.quote }}”</li>
+        {% else %}
+            <li>No confirmed items detected yet.</li>
+        {% endfor %}
+    </ul>
+
+    <h2>Unclear</h2>
+    <ul>
+        {% for item in results.unclear %}
+            <li>{{ item.text }} — Quote: “{{ item.quote }}”</li>
+        {% else %}
+            <li>No unclear terms detected.</li>
+        {% endfor %}
+    </ul>
+
+    <h2>Missing</h2>
+    <ul>
+        {% for item in results.missing %}
+            <li>{{ item }}</li>
+        {% else %}
+            <li>No missing items detected by the current rules.</li>
+        {% endfor %}
+    </ul>
+{% endif %}
+</body>
+</html>
