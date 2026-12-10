@@ -1,57 +1,165 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BriefReady</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-    <h1>BriefReady</h1>
-    <p>Turn project requests into clear, actionable briefs.</p>
+    <title>BriefReady - Project Brief Review</title>
 
-    <form method="POST">
-    <label for="project_request">Paste your project request:</label>
-    <br>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <main>
+        <h1>BriefReady</h1>
+        <p>Turn vague project requests into clear, actionable briefs.</p>
+
+        <form method="POST">
+            <label for="project_request">
+                Paste your project request:
+            </label>
+
+            <textarea
+                id="project_request"
+                name="project_request"
+                rows="8"
+                placeholder="Example: Build a modern website quickly"
+                required
+            >{{ project_request }}</textarea>
+
+            <button type="submit">Analyze request</button>
+        </form>
+
+        {% if results %}
+        <section class="results">
+            <h2>Project Request Review</h2>
+
+            <div class="original-request">
+                <h3>Original Request</h3>
+                <blockquote>{{ project_request }}</blockquote>
+            </div>
+
+            <div class="result-section">
+                <h3>Confirmed Requirements</h3>
+
+                {% if results.confirmed %}
+                    <ul>
+                    {% for item in results.confirmed %}
+                        <li>
+                            <strong>{{ item.text }}</strong>
+                            <p>Original wording: "{{ item.quote }}"</p>
+                        </li>
+                    {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>No confirmed requirements detected yet.</p>
+                {% endif %}
+            </div>
+
+            <div class="result-section">
+                <h3>Unclear Requirements</h3>
+
+                {% if results.unclear %}
+                    <ul>
+                    {% for item in results.unclear %}
+                        <li>
+                            <strong>{{ item.text }}</strong>
+                            <p>Original wording: "{{ item.quote }}"</p>
+                            <p>Needs clarification from the client.</p>
+                        </li>
+                    {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>No unclear terms detected by the current rules.</p>
+                {% endif %}
+            </div>
+
+            <div class="result-section">
+                <h3>Missing Information</h3>
+
+                {% if results.missing %}
+                    <ul>
+                    {% for item in results.missing %}
+                        <li>{{ item }}</li>
+                    {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>No missing information detected by the current rules.</p>
+                {% endif %}
+            </div>
+
+<div class="result-section">
+    <h3>Deliverables Checklist</h3>
+
+    {% if results.deliverables %}
+        <ul>
+        {% for item in results.deliverables %}
+            <li>
+                <label>
+                    <input type="checkbox">
+                    {{ item.text }}
+                    <small>({{ item.status }})</small>
+                </label>
+            </li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p>No deliverables identified yet.</p>
+    {% endif %}
+</div>
+
+<div class="result-section">
+    <h3>Questions for the Client</h3>
+
+    {% if results.questions %}
+        <ol>
+        {% for question in results.questions %}
+            <li>{{ question }}</li>
+        {% endfor %}
+        </ol>
+    {% else %}
+        <p>No questions generated yet.</p>
+    {% endif %}
+</div>
+<div class="result-section">
+    <h3>Editable Project Brief</h3>
+
+    <p>
+        Review and edit the draft before sharing it with your client.
+    </p>
 
     <textarea
-        id="project_request"
-        name="project_request"
-        rows="8"
-        placeholder="Example: Build a modern website quickly"
-    >{{ project_request }}</textarea>
+        id="editableBrief"
+        rows="12"
+    >{{ results.brief }}</textarea>
 
-    <br>
-    <button type="submit">Analyze request</button>
-</form>
+    <button type="button" onclick="copyBrief()">
+        Copy Brief
+    </button>
 
-{% if results %}
-    <h2>Confirmed</h2>
-    <ul>
-        {% for item in results.confirmed %}
-            <li>{{ item.text }} — Quote: “{{ item.quote }}”</li>
-        {% else %}
-            <li>No confirmed items detected yet.</li>
-        {% endfor %}
-    </ul>
+    <p id="copyMessage"></p>
+</div>
+        </section>
+        {% endif %}
+    </main>
+    <script>
+    async function copyBrief() {
+        const brief = document.getElementById("editableBrief");
 
-    <h2>Unclear</h2>
-    <ul>
-        {% for item in results.unclear %}
-            <li>{{ item.text }} — Quote: “{{ item.quote }}”</li>
-        {% else %}
-            <li>No unclear terms detected.</li>
-        {% endfor %}
-    </ul>
+        try {
+            await navigator.clipboard.writeText(brief.value);
 
-    <h2>Missing</h2>
-    <ul>
-        {% for item in results.missing %}
-            <li>{{ item }}</li>
-        {% else %}
-            <li>No missing items detected by the current rules.</li>
-        {% endfor %}
-    </ul>
-{% endif %}
+            document.getElementById("copyMessage").textContent =
+                "Brief copied successfully!";
+        } catch (error) {
+            brief.select();
+            document.execCommand("copy");
+
+            document.getElementById("copyMessage").textContent =
+                "Brief copied. You can now paste it.";
+        }
+    }
+</script>
 </body>
 </html>

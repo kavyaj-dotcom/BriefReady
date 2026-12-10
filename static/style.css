@@ -51,3 +51,43 @@ button {
 button:hover {
     background: #6e1b28;
 }
+.results {
+    margin-top: 35px;
+    padding-top: 25px;
+    border-top: 1px solid #e1e5e8;
+}
+
+.results h2 {
+    color: #8e2434;
+}
+
+.original-request,
+.result-section {
+    margin-top: 20px;
+    padding: 18px;
+    border: 1px solid #e1e5e8;
+    border-radius: 8px;
+}
+
+.original-request {
+    background: #f5f6f7;
+}
+
+blockquote {
+    margin: 10px 0 0;
+    padding-left: 12px;
+    border-left: 3px solid #8e2434;
+    white-space: pre-wrap;
+}
+
+.result-section h3 {
+    margin-top: 0;
+}
+
+.result-section li {
+    margin-bottom: 12px;
+}
+
+.result-section li p {
+    margin: 5px 0;
+}
